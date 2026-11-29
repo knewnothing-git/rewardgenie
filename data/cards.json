@@ -1,0 +1,281 @@
+{
+  "_readme": "RewardGenie rules. rate = effective value back in % of spend. cap = max reward in INR per month for that rule (null = uncapped); once a cap is used up the card earns its 'other' rate. kind 'waiver' means a fuel surcharge waiver, not a reward. Rates are indicative figures compiled from public issuer pages; always re-check the issuer's current terms and update last_verified when you do.",
+  "categories": ["fuel", "groceries", "dining", "online", "travel", "other"],
+  "merchants": [
+    { "id": "amazon", "name": "Amazon", "category": "online", "aliases": ["amazon", "अमेज़न", "अमेजन", "अमेज़ॉन", "ॲमेझॉन", "अॅमेझॉन"] },
+    { "id": "flipkart", "name": "Flipkart", "category": "online", "aliases": ["flipkart", "फ्लिपकार्ट"] },
+    { "id": "myntra", "name": "Myntra", "category": "online", "aliases": ["myntra", "मिंत्रा", "मिन्त्रा"] },
+    { "id": "swiggy", "name": "Swiggy", "category": "dining", "aliases": ["swiggy", "स्विगी"] },
+    { "id": "zomato", "name": "Zomato", "category": "dining", "aliases": ["zomato", "ज़ोमैटो", "जोमैटो", "झोमॅटो", "झोमाटो"] },
+    { "id": "bigbasket", "name": "BigBasket", "category": "groceries", "aliases": ["bigbasket", "big basket", "बिगबास्केट", "बिग बास्केट"] },
+    { "id": "blinkit", "name": "Blinkit", "category": "groceries", "aliases": ["blinkit", "ब्लिंकिट"] },
+    { "id": "zepto", "name": "Zepto", "category": "groceries", "aliases": ["zepto", "ज़ेप्टो", "जेप्टो", "झेप्टो"] },
+    { "id": "dmart", "name": "DMart", "category": "groceries", "aliases": ["dmart", "d mart", "d-mart", "डीमार्ट", "डी मार्ट"] },
+    { "id": "uber", "name": "Uber", "category": "travel", "aliases": ["uber", "उबर"] },
+    { "id": "ola", "name": "Ola", "category": "travel", "aliases": ["ola cab", "ola", "ओला"] },
+    { "id": "makemytrip", "name": "MakeMyTrip", "category": "travel", "aliases": ["makemytrip", "make my trip", "मेकमायट्रिप", "मेक माय ट्रिप"] },
+    { "id": "cleartrip", "name": "Cleartrip", "category": "travel", "aliases": ["cleartrip", "clear trip", "क्लियरट्रिप"] },
+    { "id": "irctc", "name": "IRCTC", "category": "travel", "aliases": ["irctc", "आईआरसीटीसी"] },
+    { "id": "indigo", "name": "IndiGo", "category": "travel", "aliases": ["indigo", "इंडिगो"] },
+    { "id": "bookmyshow", "name": "BookMyShow", "category": "other", "aliases": ["bookmyshow", "book my show", "बुकमायशो"] },
+    { "id": "indianoil", "name": "Indian Oil", "category": "fuel", "aliases": ["indian oil", "iocl", "इंडियन ऑयल"] },
+    { "id": "hpcl", "name": "HP Petrol", "category": "fuel", "aliases": ["hpcl", "hp petrol", "hp pump"] },
+    { "id": "bpcl", "name": "Bharat Petroleum", "category": "fuel", "aliases": ["bharat petroleum", "bpcl", "भारत पेट्रोलियम"] }
+  ],
+  "cards": [
+    {
+      "id": "hdfc-regalia",
+      "name": "HDFC Regalia Gold",
+      "short": "HDFC Regalia",
+      "issuer": "HDFC Bank",
+      "colors": ["#3a2f5b", "#b8a3d9"],
+      "last_verified": "2025-05-01",
+      "source": "https://www.hdfcbank.com/personal/pay/cards/credit-cards/regalia-gold-credit-card",
+      "aliases": ["regalia", "hdfc regalia", "रिगेलिया", "रेगालिया", "रेगलिया"],
+      "categories": {
+        "fuel": { "rate": 1, "kind": "waiver", "cap": null, "note": "1% fuel surcharge waiver; no reward points on fuel" },
+        "groceries": { "rate": 1.33, "cap": null, "note": "4 reward points per ₹150 (~1.33% value)" },
+        "dining": { "rate": 1.33, "cap": null, "note": "4 reward points per ₹150 (~1.33% value)" },
+        "online": { "rate": 1.33, "cap": null, "note": "4 reward points per ₹150 (~1.33% value)" },
+        "travel": { "rate": 5, "cap": 2000, "note": "Up to 5X points on flights and hotels booked via HDFC SmartBuy" },
+        "other": { "rate": 1.33, "cap": null, "note": "4 reward points per ₹150 (~1.33% value)" }
+      }
+    },
+    {
+      "id": "sbi-cashback",
+      "name": "SBI Card Cashback",
+      "short": "SBI Cashback",
+      "issuer": "SBI Card",
+      "colors": ["#1f3c88", "#6fb7ff"],
+      "last_verified": "2025-05-01",
+      "source": "https://www.sbicard.com/en/personal/credit-cards/shopping/cashback-sbi-card.page",
+      "aliases": ["sbi cashback", "sbi cash back", "sbi card cashback", "एसबीआई कैशबैक", "एसबीआय कॅशबॅक", "एसबीआई कैश बैक"],
+      "categories": {
+        "fuel": { "rate": 1, "kind": "waiver", "cap": null, "note": "1% fuel surcharge waiver; fuel earns no cashback" },
+        "groceries": { "rate": 1, "cap": 5000, "note": "1% cashback on offline spends" },
+        "dining": { "rate": 1, "cap": 5000, "note": "1% cashback on offline restaurant spends" },
+        "online": { "rate": 5, "cap": 5000, "note": "5% cashback on online spends, ₹5,000 cashback cap per month" },
+        "travel": { "rate": 5, "cap": 5000, "note": "5% cashback on online travel bookings" },
+        "other": { "rate": 1, "cap": 5000, "note": "1% cashback on offline spends" }
+      },
+      "merchants": {
+        "swiggy": { "rate": 5, "cap": 5000, "note": "Online food orders earn 5% cashback" },
+        "zomato": { "rate": 5, "cap": 5000, "note": "Online food orders earn 5% cashback" },
+        "bigbasket": { "rate": 5, "cap": 5000, "note": "Online grocery orders earn 5% cashback" },
+        "blinkit": { "rate": 5, "cap": 5000, "note": "Online grocery orders earn 5% cashback" },
+        "zepto": { "rate": 5, "cap": 5000, "note": "Online grocery orders earn 5% cashback" }
+      }
+    },
+    {
+      "id": "amazon-pay-icici",
+      "name": "Amazon Pay ICICI",
+      "short": "Amazon Pay ICICI",
+      "issuer": "ICICI Bank",
+      "colors": ["#232f3e", "#f3a847"],
+      "last_verified": "2025-05-01",
+      "source": "https://www.icicibank.com/personal-banking/cards/credit-card/amazon-pay-credit-card",
+      "aliases": ["amazon pay", "amazon icici", "amazon pay icici", "amazon card", "अमेज़न पे", "अमेजन पे", "ॲमेझॉन पे"],
+      "categories": {
+        "fuel": { "rate": 1, "kind": "waiver", "cap": null, "note": "1% fuel surcharge waiver; fuel earns no cashback" },
+        "groceries": { "rate": 1, "cap": null, "note": "1% back as Amazon Pay balance" },
+        "dining": { "rate": 1, "cap": null, "note": "1% back as Amazon Pay balance" },
+        "online": { "rate": 1, "cap": null, "note": "1% back outside Amazon" },
+        "travel": { "rate": 1, "cap": null, "note": "1% back as Amazon Pay balance" },
+        "other": { "rate": 1, "cap": null, "note": "1% back as Amazon Pay balance" }
+      },
+      "merchants": {
+        "amazon": { "rate": 5, "cap": null, "note": "5% back on Amazon for Prime members (3% without Prime), uncapped" },
+        "swiggy": { "rate": 2, "cap": null, "note": "2% back at Amazon Pay partner merchants" }
+      }
+    },
+    {
+      "id": "flipkart-axis",
+      "name": "Flipkart Axis Bank",
+      "short": "Flipkart Axis",
+      "issuer": "Axis Bank",
+      "colors": ["#1b4dd8", "#ffd23f"],
+      "last_verified": "2025-05-01",
+      "source": "https://www.axisbank.com/retail/cards/credit-card/flipkart-axisbank-credit-card",
+      "aliases": ["flipkart axis", "flipkart card", "flipkart credit card", "फ्लिपकार्ट एक्सिस", "फ्लिपकार्ट ॲक्सिस"],
+      "categories": {
+        "fuel": { "rate": 1, "kind": "waiver", "cap": null, "note": "1% fuel surcharge waiver; fuel earns no cashback" },
+        "groceries": { "rate": 1, "cap": null, "note": "1% unlimited cashback" },
+        "dining": { "rate": 1, "cap": null, "note": "1% unlimited cashback" },
+        "online": { "rate": 1, "cap": null, "note": "1% unlimited cashback" },
+        "travel": { "rate": 1, "cap": null, "note": "1% unlimited cashback" },
+        "other": { "rate": 1, "cap": null, "note": "1% unlimited cashback" }
+      },
+      "merchants": {
+        "flipkart": { "rate": 5, "cap": 1333, "note": "5% cashback on Flipkart (₹4,000 per quarter cap)" },
+        "myntra": { "rate": 7.5, "cap": 1333, "note": "7.5% cashback on Myntra (₹4,000 per quarter cap)" },
+        "cleartrip": { "rate": 5, "cap": 1333, "note": "5% cashback on Cleartrip (₹4,000 per quarter cap)" },
+        "swiggy": { "rate": 4, "cap": null, "note": "4% cashback at preferred partner Swiggy" },
+        "uber": { "rate": 4, "cap": null, "note": "4% cashback at preferred partner Uber" }
+      }
+    },
+    {
+      "id": "hdfc-millennia",
+      "name": "HDFC Millennia",
+      "short": "HDFC Millennia",
+      "issuer": "HDFC Bank",
+      "colors": ["#0d2b52", "#3fd0c9"],
+      "last_verified": "2025-05-01",
+      "source": "https://www.hdfcbank.com/personal/pay/cards/credit-cards/millennia-credit-card",
+      "aliases": ["millennia", "millenia", "hdfc millennia", "मिलेनिया", "मिलेनिआ"],
+      "categories": {
+        "fuel": { "rate": 1, "kind": "waiver", "cap": null, "note": "1% fuel surcharge waiver" },
+        "groceries": { "rate": 1, "cap": 1000, "note": "1% cashback on other spends" },
+        "dining": { "rate": 1, "cap": 1000, "note": "1% cashback on other spends" },
+        "online": { "rate": 1, "cap": 1000, "note": "1% cashback outside the 10 partner merchants" },
+        "travel": { "rate": 1, "cap": 1000, "note": "1% cashback on other spends" },
+        "other": { "rate": 1, "cap": 1000, "note": "1% cashback on other spends" }
+      },
+      "merchants": {
+        "amazon": { "rate": 5, "cap": 1000, "note": "5% cashback on 10 partner merchants, ₹1,000 cap per month" },
+        "flipkart": { "rate": 5, "cap": 1000, "note": "5% cashback on 10 partner merchants, ₹1,000 cap per month" },
+        "myntra": { "rate": 5, "cap": 1000, "note": "5% cashback on 10 partner merchants, ₹1,000 cap per month" },
+        "swiggy": { "rate": 5, "cap": 1000, "note": "5% cashback on 10 partner merchants, ₹1,000 cap per month" },
+        "zomato": { "rate": 5, "cap": 1000, "note": "5% cashback on 10 partner merchants, ₹1,000 cap per month" },
+        "uber": { "rate": 5, "cap": 1000, "note": "5% cashback on 10 partner merchants, ₹1,000 cap per month" },
+        "bookmyshow": { "rate": 5, "cap": 1000, "note": "5% cashback on 10 partner merchants, ₹1,000 cap per month" }
+      }
+    },
+    {
+      "id": "axis-ace",
+      "name": "Axis Bank ACE",
+      "short": "Axis Ace",
+      "issuer": "Axis Bank",
+      "colors": ["#5b1236", "#ff7aa8"],
+      "last_verified": "2025-05-01",
+      "source": "https://www.axisbank.com/retail/cards/credit-card/axis-bank-ace-credit-card",
+      "aliases": ["axis ace", "ace card", "ace", "एक्सिस ऐस", "ॲक्सिस एस", "ऐस कार्ड"],
+      "categories": {
+        "fuel": { "rate": 1, "kind": "waiver", "cap": null, "note": "1% fuel surcharge waiver; fuel earns no cashback" },
+        "groceries": { "rate": 1.5, "cap": null, "note": "1.5% unlimited cashback" },
+        "dining": { "rate": 1.5, "cap": null, "note": "1.5% unlimited cashback" },
+        "online": { "rate": 1.5, "cap": null, "note": "1.5% unlimited cashback" },
+        "travel": { "rate": 1.5, "cap": null, "note": "1.5% unlimited cashback" },
+        "other": { "rate": 1.5, "cap": null, "note": "1.5% unlimited cashback" }
+      },
+      "merchants": {
+        "swiggy": { "rate": 4, "cap": 500, "note": "4% cashback on Swiggy, Zomato and Ola, ₹500 cap per month" },
+        "zomato": { "rate": 4, "cap": 500, "note": "4% cashback on Swiggy, Zomato and Ola, ₹500 cap per month" },
+        "ola": { "rate": 4, "cap": 500, "note": "4% cashback on Swiggy, Zomato and Ola, ₹500 cap per month" }
+      }
+    },
+    {
+      "id": "idfc-first-wealth",
+      "name": "IDFC FIRST Wealth",
+      "short": "IDFC First Wealth",
+      "issuer": "IDFC FIRST Bank",
+      "colors": ["#2a0f12", "#c9a46c"],
+      "last_verified": "2025-05-01",
+      "source": "https://www.idfcfirstbank.com/credit-card/wealth",
+      "aliases": ["idfc wealth", "idfc first wealth", "first wealth", "wealth card", "आईडीएफसी वेल्थ", "आयडीएफसी वेल्थ"],
+      "categories": {
+        "fuel": { "rate": 1, "kind": "waiver", "cap": 400, "note": "1% fuel surcharge waiver up to ₹400 a month" },
+        "groceries": { "rate": 0.75, "cap": null, "note": "3X points (~0.75%); 10X on spends above ₹20,000 a month" },
+        "dining": { "rate": 0.75, "cap": null, "note": "3X points (~0.75%); 10X on spends above ₹20,000 a month" },
+        "online": { "rate": 0.75, "cap": null, "note": "3X points (~0.75%); 10X on spends above ₹20,000 a month" },
+        "travel": { "rate": 0.75, "cap": null, "note": "3X points (~0.75%); 10X on spends above ₹20,000 a month" },
+        "other": { "rate": 0.75, "cap": null, "note": "3X points (~0.75%); 10X on spends above ₹20,000 a month" }
+      }
+    },
+    {
+      "id": "icici-coral",
+      "name": "ICICI Coral",
+      "short": "ICICI Coral",
+      "issuer": "ICICI Bank",
+      "colors": ["#7a1f1f", "#ff9a76"],
+      "last_verified": "2025-05-01",
+      "source": "https://www.icicibank.com/personal-banking/cards/credit-card/coral-credit-card",
+      "aliases": ["coral", "icici coral", "कोरल", "आईसीआईसीआई कोरल"],
+      "categories": {
+        "fuel": { "rate": 1, "kind": "waiver", "cap": null, "note": "1% fuel surcharge waiver at HPCL pumps" },
+        "groceries": { "rate": 0.5, "cap": null, "note": "2 reward points per ₹100 (~0.5%)" },
+        "dining": { "rate": 0.5, "cap": null, "note": "2 reward points per ₹100, plus partner restaurant discounts" },
+        "online": { "rate": 0.5, "cap": null, "note": "2 reward points per ₹100 (~0.5%)" },
+        "travel": { "rate": 0.5, "cap": null, "note": "2 reward points per ₹100 (~0.5%)" },
+        "other": { "rate": 0.5, "cap": null, "note": "2 reward points per ₹100 (~0.5%)" }
+      }
+    },
+    {
+      "id": "kotak-league",
+      "name": "Kotak League Platinum",
+      "short": "Kotak League",
+      "issuer": "Kotak Mahindra Bank",
+      "colors": ["#3b0a0a", "#e2463d"],
+      "last_verified": "2025-05-01",
+      "source": "https://www.kotak.com/en/personal-banking/cards/credit-cards/league-platinum-card.html",
+      "aliases": ["league", "kotak league", "league platinum", "कोटक लीग", "लीग"],
+      "categories": {
+        "fuel": { "rate": 1, "kind": "waiver", "cap": null, "note": "1% fuel surcharge waiver; fuel earns no points" },
+        "groceries": { "rate": 1.33, "cap": null, "note": "8 reward points per ₹150 (~1.33%)" },
+        "dining": { "rate": 1.33, "cap": null, "note": "8 reward points per ₹150 (~1.33%)" },
+        "online": { "rate": 1.33, "cap": null, "note": "8 reward points per ₹150 (~1.33%)" },
+        "travel": { "rate": 1.33, "cap": null, "note": "8 reward points per ₹150 (~1.33%)" },
+        "other": { "rate": 1.33, "cap": null, "note": "8 reward points per ₹150 (~1.33%)" }
+      }
+    },
+    {
+      "id": "sc-manhattan",
+      "name": "Standard Chartered Manhattan",
+      "short": "SC Manhattan",
+      "issuer": "Standard Chartered",
+      "colors": ["#0b3d2e", "#38d39f"],
+      "last_verified": "2025-05-01",
+      "source": "https://www.sc.com/in/credit-cards/manhattan-platinum/",
+      "aliases": ["manhattan", "sc manhattan", "standard chartered manhattan", "मैनहट्टन", "मॅनहॅटन", "मैनहटन"],
+      "categories": {
+        "fuel": { "rate": 0, "cap": null, "note": "No rewards on fuel" },
+        "groceries": { "rate": 5, "cap": 500, "note": "5% cashback at supermarkets, ₹500 cap per month (min ₹1,000 bill)" },
+        "dining": { "rate": 0.5, "cap": null, "note": "3 reward points per ₹150 (~0.5%)" },
+        "online": { "rate": 0.5, "cap": null, "note": "3 reward points per ₹150 (~0.5%)" },
+        "travel": { "rate": 0.5, "cap": null, "note": "3 reward points per ₹150 (~0.5%)" },
+        "other": { "rate": 0.5, "cap": null, "note": "3 reward points per ₹150 (~0.5%)" }
+      }
+    },
+    {
+      "id": "tata-neu-infinity",
+      "name": "Tata Neu Infinity HDFC",
+      "short": "Tata Neu Infinity",
+      "issuer": "HDFC Bank",
+      "colors": ["#2b1055", "#d16ba5"],
+      "last_verified": "2025-05-01",
+      "source": "https://www.hdfcbank.com/personal/pay/cards/credit-cards/tata-neu-infinity-hdfc-bank-credit-card",
+      "aliases": ["tata neu", "neu card", "neu infinity", "टाटा न्यू"],
+      "categories": {
+        "fuel": { "rate": 1, "kind": "waiver", "cap": null, "note": "1% fuel surcharge waiver" },
+        "groceries": { "rate": 1.5, "cap": null, "note": "1.5% back as NeuCoins" },
+        "dining": { "rate": 1.5, "cap": null, "note": "1.5% back as NeuCoins" },
+        "online": { "rate": 1.5, "cap": null, "note": "1.5% back as NeuCoins" },
+        "travel": { "rate": 1.5, "cap": null, "note": "1.5% back as NeuCoins" },
+        "other": { "rate": 1.5, "cap": null, "note": "1.5% back as NeuCoins" }
+      },
+      "merchants": {
+        "bigbasket": { "rate": 5, "cap": null, "note": "5% NeuCoins on Tata Neu partner brands like BigBasket" }
+      }
+    },
+    {
+      "id": "hdfc-swiggy",
+      "name": "Swiggy HDFC Bank",
+      "short": "Swiggy HDFC",
+      "issuer": "HDFC Bank",
+      "colors": ["#4a1d05", "#ff8a3d"],
+      "last_verified": "2025-05-01",
+      "source": "https://www.hdfcbank.com/personal/pay/cards/credit-cards/swiggy-hdfc-bank-credit-card",
+      "aliases": ["swiggy hdfc", "hdfc swiggy", "swiggy card", "स्विगी कार्ड", "स्विगी एचडीएफसी"],
+      "categories": {
+        "fuel": { "rate": 0, "cap": null, "note": "No cashback on fuel" },
+        "groceries": { "rate": 1, "cap": 500, "note": "1% cashback on other spends" },
+        "dining": { "rate": 1, "cap": 500, "note": "1% cashback on other spends" },
+        "online": { "rate": 5, "cap": 1500, "note": "5% cashback on select online categories, ₹1,500 cap per month" },
+        "travel": { "rate": 1, "cap": 500, "note": "1% cashback on other spends" },
+        "other": { "rate": 1, "cap": 500, "note": "1% cashback on other spends" }
+      },
+      "merchants": {
+        "swiggy": { "rate": 10, "cap": 1500, "note": "10% cashback on Swiggy, Instamart and Dineout, ₹1,500 cap per month" }
+      }
+    }
+  ]
+}
