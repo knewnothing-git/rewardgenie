@@ -1388,3 +1388,67 @@ input[type='range'] {
     transition-duration: 1ms !important;
   }
 }
+
+/* ---------- splash ---------- */
+.splash {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 24px;
+  text-align: center;
+  background: #f3effc;
+  cursor: pointer;
+  animation: splashOut 500ms var(--ease) 1.9s both;
+}
+
+.splash > :not(.orb) {
+  animation: fadeUp 700ms var(--ease) both;
+}
+.splash > :nth-child(2) { animation-delay: 150ms; }
+.splash > :nth-child(3) { animation-delay: 300ms; }
+.splash > :nth-child(4) { animation-delay: 450ms; }
+
+.splash-name {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  font-size: 34px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.splash-name i {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 14px #a98bff;
+}
+
+.splash-tag {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 650;
+  color: var(--ink-2);
+}
+
+.splash-langs {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+@keyframes splashOut {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}

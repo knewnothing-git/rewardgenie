@@ -87,8 +87,16 @@ export default function App() {
   const [wispr, setWispr] = useState<boolean | null>(null);
   const [sarvam, setSarvam] = useState<boolean | null>(null);
   const [holding, setHolding] = useState(false);
+  const [splash, setSplash] = useState(true);
 
   const fx = useRef<VoiceFx>({ level: 0, pulse: 0 });
+
+  // Splash on every launch: ~2.4 s, tap to skip, skipped entirely for reduced motion.
+  useEffect(() => {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const t = setTimeout(() => setSplash(false), reduce ? 0 : 2400);
+    return () => clearTimeout(t);
+  }, []);
   const session = useRef<ListenSession | null>(null);
   const stopSpeaking = useRef<(() => void) | null>(null);
   const pending = useRef<Pending | null>(null);
@@ -372,6 +380,19 @@ export default function App() {
 
   return (
     <main className="app">
+      {splash && (
+        <div className="splash" onClick={() => setSplash(false)} role="presentation">
+          <Orb state="idle" fx={fx} size={132} />
+          <div className="splash-name">
+            <i />
+            RewardGenie
+          </div>
+          <p className="splash-tag">
+            Pay with the right card. <span className="grad-text">Just ask.</span>
+          </p>
+          <p className="splash-langs">English · Hinglish · हिन्दी · मराठी</p>
+        </div>
+      )}
       {toast && (
         <div className="toast glass" role="status">
           {toast}
