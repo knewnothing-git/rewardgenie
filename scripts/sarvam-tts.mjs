@@ -8,7 +8,7 @@ const res = await client.textToSpeech.convert({
   text: 'Amazon Pay ICICI use karo. Amazon pe 5% back milega.',
   language_code: 'hi-IN',
   model: 'bulbul:v3',
-  speaker: 'priya',
+  speaker: 'ritu',
 });
 const wav = Buffer.concat(res.audios.map((a) => Buffer.from(a, 'base64')));
 writeFileSync('sarvam-test.wav', wav);

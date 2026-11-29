@@ -3,6 +3,7 @@ import { SarvamAIClient } from 'sarvamai';
 
 // Hinglish is romanised Hindi, which the hi-IN voice reads far better than en-IN.
 const LANG_CODE = { en: 'en-IN', hinglish: 'hi-IN', hi: 'hi-IN', mr: 'mr-IN' } as const;
+const SPEAKER = { female: 'ritu', male: 'shubh' } as const; // same voice across all four languages
 const MAX_CHARS = 300; // replies are one or two short sentences; this bounds the cost of a request
 
 // ponytail: same-origin check only, no per-IP rate limit; add one before exposing this publicly.
@@ -30,9 +31,10 @@ export async function POST(req: Request) {
       text,
       language_code,
       model: 'bulbul:v3',
-      speaker: 'priya',
+      speaker: body.gender === 'male' ? SPEAKER.male : SPEAKER.female,
       pace,
       output_audio_codec: 'mp3',
+      enable_preprocessing: true, // reads numbers (5%, ₹1,500) and English words (ICICI) naturally
     });
     const audio = Buffer.concat(res.audios.map((a) => Buffer.from(a, 'base64')));
     return new Response(audio, { headers: { 'content-type': 'audio/mpeg', 'cache-control': 'no-store' } });

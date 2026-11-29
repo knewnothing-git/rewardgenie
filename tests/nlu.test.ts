@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { detectLanguage, parseIntent, parseAmount, matchCards, spokenAnswer, reason, headline } from '../lib/nlu.ts';
+import { detectLanguage, parseIntent, parseAmount, matchCards, spokenAnswer, reason, headline, SUGGESTIONS } from '../lib/nlu.ts';
 import { recommend, formatRate, type RulesFile } from '../lib/recommend.ts';
 
 const rules: RulesFile = JSON.parse(readFileSync(new URL('../data/cards.json', import.meta.url), 'utf8'));
@@ -66,7 +66,15 @@ test('replies are phrased per language', () => {
   const p = { card: 'HDFC Regalia', rate: '5%', category: 'travel' as const };
   assert.equal(headline('en', 'HDFC Regalia'), 'Use HDFC Regalia');
   assert.equal(reason('en', p), '5% back on travel');
-  assert.equal(reason('hi', p), 'यात्रा पर 5% वापस');
-  assert.equal(reason('mr', p), 'प्रवासावर 5% परत');
+  assert.equal(reason('hi', p), 'travel पर 5% cashback');
+  assert.equal(reason('mr', p), 'travel वर 5% cashback');
   assert.equal(reason('en', { ...p, category: 'fuel', rate: '1%', waiver: true }), '1% fuel surcharge waiver');
+});
+
+test('Marathi+English and Hindi+English lines are recognised', () => {
+  for (const s of SUGGESTIONS.mr) assert.equal(detectLanguage(s), 'mr', s);
+  for (const s of SUGGESTIONS.hi) assert.equal(detectLanguage(s), 'hi', s);
+  assert.equal(detectLanguage('Swiggy वर order करायचंय, कोणतं card use करू?'), 'mr');
+  assert.equal(parseIntent('swiggy वर order करतोय', rules.merchants).merchant, 'swiggy');
+  assert.equal(parseIntent('dmart मध्ये grocery घेतोय', rules.merchants).merchant, 'dmart');
 });

@@ -12,3 +12,4 @@ npm-debug.log*
 *.mp4
 # test audio from scripts/sarvam-tts.mjs
 *.wav
+audio-samples/

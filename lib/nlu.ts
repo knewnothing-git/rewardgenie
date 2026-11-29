@@ -16,7 +16,7 @@ export const LANGS: { id: Lang; label: string; native: string }[] = [
 export const SPEECH_TAG: Record<Lang, string> = { en: 'en-IN', hinglish: 'en-IN', hi: 'hi-IN', mr: 'mr-IN' };
 
 const DEVANAGARI = /[ऀ-ॿ]/;
-const MR_MARKERS = ['आहे', 'आहेत', 'कोणतं', 'कोणते', 'कोणता', 'कोणत्या', 'वापरू', 'करू', 'मी ', 'माझ्या', 'कुठे', 'घेतोय', 'घेते', 'करताय', 'साठी', 'मला', 'खरेदी करत', 'भरायचं', 'भरायचे', 'जेवण', 'किराणा', 'नाही', 'काय', 'मागवतोय', 'वर '];
+const MR_MARKERS = ['आहे', 'आहेत', 'कोणतं', 'कोणते', 'कोणता', 'कोणत्या', 'वापरू', 'करू', 'मी ', 'माझ्या', 'कुठे', 'घेतोय', 'घेते', 'करताय', 'साठी', 'मला', 'खरेदी करत', 'भरायचं', 'भरायचे', 'जेवण', 'किराणा', 'नाही', 'काय', 'मागवतोय', 'वर ', 'मध्ये', 'करतोय'];
 const HI_MARKERS = ['है', 'हैं', 'कौन', 'कौनसा', 'करूँ', 'करूं', 'मैं', 'मेरे', 'मुझे', 'कहाँ', 'कहां', 'रहा', 'रही', 'के लिए', 'में', 'चाहिए', 'खाना', 'किराना', 'नहीं', 'क्या', 'पर '];
 const HINGLISH = ['kaunsa', 'konsa', 'kaun', 'kaunse', 'karoon', 'karun', 'karu', 'kya', 'hai', 'hain', 'kahan', 'kaha', 'khareed', 'kharid', 'kharidna', 'mein', 'pe', 'bharwana', 'bharna', 'lena', 'chahiye', 'mujhe', 'mera', 'meri', 'liye', 'wala', 'wali', 'raha', 'rahi', 'rahe', 'karna', 'khana', 'khaana', 'kirana', 'sabzi', 'accha', 'nahi', 'batao', 'dena', 'konsi', 'kaunsi', 'se', 'ka', 'ki', 'ke', 'ho', 'par', 'main'];
 // Short words that are also common in English sentences ("par", "main", "ho") only count alongside another marker.
@@ -114,9 +114,11 @@ export function matchCards(text: string, cards: Card[]): string[] {
 const CAT_LABEL: Record<Lang, Record<Category, string>> = {
   en: { fuel: 'fuel', groceries: 'groceries', dining: 'dining', online: 'online shopping', travel: 'travel', other: 'everyday spends' },
   hinglish: { fuel: 'fuel', groceries: 'grocery', dining: 'khane', online: 'online shopping', travel: 'travel', other: 'baaki kharchon' },
-  hi: { fuel: 'पेट्रोल', groceries: 'किराने', dining: 'खाने', online: 'ऑनलाइन शॉपिंग', travel: 'यात्रा', other: 'बाकी खर्चों' },
-  // Marathi fuses the postposition: इंधन + वर = इंधनावर
-  mr: { fuel: 'इंधनावर', groceries: 'किराण्यावर', dining: 'जेवणावर', online: 'ऑनलाइन खरेदीवर', travel: 'प्रवासावर', other: 'इतर खर्चावर' },
+  // Hindi and Marathi replies are written the way people speak them: everyday English words stay in Latin script,
+  // which is also what Sarvam's voices read best.
+  hi: { fuel: 'fuel', groceries: 'grocery', dining: 'खाने', online: 'online shopping', travel: 'travel', other: 'बाकी खर्चों' },
+  // Marathi fuses the postposition onto native words (जेवण + वर = जेवणावर); English words keep it separate.
+  mr: { fuel: 'fuel वर', groceries: 'grocery वर', dining: 'जेवणावर', online: 'online shopping वर', travel: 'travel वर', other: 'इतर खर्चावर' },
 };
 
 const CAT_TITLE: Record<Category, string> = {
@@ -141,7 +143,7 @@ export interface AnswerParts {
 }
 
 export function headline(lang: Lang, card: string): string {
-  return { en: `Use ${card}`, hinglish: `${card} use karo`, hi: `${card} इस्तेमाल करें`, mr: `${card} वापरा` }[lang];
+  return { en: `Use ${card}`, hinglish: `${card} use karo`, hi: `${card} use करो`, mr: `${card} use करा` }[lang];
 }
 
 /** One short reason, e.g. "5% back on fuel". */
@@ -150,16 +152,16 @@ export function reason(lang: Lang, p: AnswerParts): string {
     return {
       en: `${p.rate} fuel surcharge waiver`,
       hinglish: `fuel surcharge pe ${p.rate} waiver`,
-      hi: `पेट्रोल सरचार्ज पर ${p.rate} छूट`,
-      mr: `इंधन अधिभारावर ${p.rate} सूट`,
+      hi: `fuel surcharge पर ${p.rate} waiver`,
+      mr: `fuel surcharge वर ${p.rate} waiver`,
     }[lang];
   }
   const what = p.merchantName ?? CAT_LABEL[lang][p.category];
   return {
     en: `${p.rate} back on ${what}`,
     hinglish: `${what} pe ${p.rate} back`,
-    hi: `${what} पर ${p.rate} वापस`,
-    mr: p.merchantName ? `${what} वर ${p.rate} परत` : `${what} ${p.rate} परत`,
+    hi: `${what} पर ${p.rate} cashback`,
+    mr: p.merchantName ? `${what} वर ${p.rate} cashback` : `${what} ${p.rate} cashback`,
   }[lang];
 }
 
@@ -169,24 +171,30 @@ export function spokenAnswer(lang: Lang, p: AnswerParts): string {
   return {
     en: `Use ${p.card}. ${r}.`,
     hinglish: `${p.card} use karo. ${r} milega.`,
-    hi: `${p.card} इस्तेमाल करें। ${r} मिलेगा।`,
-    mr: `${p.card} वापरा. ${r} मिळेल.`,
+    hi: `${p.card} use करो। ${r} मिलेगा।`,
+    mr: `${p.card} use करा. ${r} मिळेल.`,
   }[lang];
 }
 
+/**
+ * Sarvam reads Indic words best in native script, so Hinglish is voiced from the Hindi text
+ * (same spoken words: "use karo" and "use करो" sound alike); the browser voice keeps the Latin text.
+ */
+export const VOICE_LANG: Record<Lang, Lang> = { en: 'en', hinglish: 'hi', hi: 'hi', mr: 'mr' };
+
 export const PHRASES = {
-  whereShopping: { en: 'Where are you shopping?', hinglish: 'Kahan khareed rahe ho?', hi: 'कहाँ खरीद रहे हो?', mr: 'कुठे खरेदी करताय?' },
-  whichStore: { en: 'Which store is it?', hinglish: 'Kaunsa store hai?', hi: 'कौनसा स्टोर है?', mr: 'कोणतं दुकान आहे?' },
-  emptyWallet: { en: 'Add your cards first. Tap the wallet.', hinglish: 'Pehle apne cards add karo.', hi: 'पहले अपने कार्ड जोड़ें।', mr: 'आधी तुमची कार्डं जोडा.' },
+  whereShopping: { en: 'Where are you shopping?', hinglish: 'Kahan shopping kar rahe ho?', hi: 'कहाँ shopping कर रहे हो?', mr: 'कुठे shopping करताय?' },
+  whichStore: { en: 'Which store is it?', hinglish: 'Kaunsa store hai?', hi: 'कौनसा store है?', mr: 'कोणतं store आहे?' },
+  emptyWallet: { en: 'Add your cards first. Tap the wallet.', hinglish: 'Pehle apne cards add karo.', hi: 'पहले अपने cards add करो।', mr: 'आधी तुमचे cards add करा.' },
   greeting: { en: 'Hi there,', hinglish: 'Namaste,', hi: 'नमस्ते,', mr: 'नमस्कार,' },
-  ask: { en: 'which card should you use?', hinglish: 'kaunsa card use karoon?', hi: 'कौनसा कार्ड इस्तेमाल करूँ?', mr: 'कोणतं कार्ड वापरू?' },
-  cardsAdded: { en: 'Got it, added.', hinglish: 'Ho gaya, add kar diya.', hi: 'ठीक है, जोड़ दिया।', mr: 'झालं, जोडलं.' },
-  noCardsHeard: { en: "I didn't catch a card name. Tap them instead.", hinglish: 'Card ka naam samajh nahi aaya. Tap karke chuno.', hi: 'कार्ड का नाम समझ नहीं आया। टैप करके चुनें।', mr: 'कार्डचं नाव कळलं नाही. टॅप करून निवडा.' },
+  ask: { en: 'which card should you use?', hinglish: 'kaunsa card use karoon?', hi: 'कौनसा card use करूँ?', mr: 'कोणतं card use करू?' },
+  cardsAdded: { en: 'Got it, added.', hinglish: 'Ho gaya, add kar diya.', hi: 'हो गया, add कर दिया।', mr: 'झालं, add केलं.' },
+  noCardsHeard: { en: "I didn't catch a card name. Tap them instead.", hinglish: 'Card ka naam samajh nahi aaya. Tap karke chuno.', hi: 'Card का नाम समझ नहीं आया। Tap करके चुनो।', mr: 'Card चं नाव कळलं नाही. Tap करून निवडा.' },
 } satisfies Record<string, Record<Lang, string>>;
 
 export const SUGGESTIONS: Record<Lang, string[]> = {
   en: ['Filling petrol, which card?', 'Ordering on Swiggy', 'Groceries at DMart'],
   hinglish: ['Petrol bharwana hai, kaunsa card?', 'Amazon pe 2000 ka order', 'Dinner ke liye kaunsa card?'],
-  hi: ['पेट्रोल भरवाना है, कौनसा कार्ड?', 'अमेज़न पर शॉपिंग', 'किराने के लिए कौनसा कार्ड?'],
-  mr: ['पेट्रोल भरायचं आहे, कोणतं कार्ड?', 'स्विगीवर जेवण मागवतोय', 'किराणा खरेदी करताय'],
+  hi: ['Petrol भरवाना है, कौनसा card?', 'Amazon पर shopping', 'Grocery के लिए कौनसा card?'],
+  mr: ['Petrol भरायचं आहे, कोणतं card?', 'Swiggy वर order करतोय', 'DMart मध्ये grocery घेतोय'],
 };

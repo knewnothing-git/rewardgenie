@@ -6,6 +6,7 @@ import {
   LANGS,
   PHRASES,
   SPEECH_TAG,
+  VOICE_LANG,
   SUGGESTIONS,
   categoryTitle,
   detectLanguage,
@@ -17,7 +18,7 @@ import {
   type Intent,
   type Lang,
 } from '@/lib/nlu';
-import { listen, requestMic, speak, speakSarvam, type ListenSession, type Provider } from '@/lib/voice';
+import { listen, requestMic, speak, speakSarvam, type ListenSession, type Provider, type VoiceGender } from '@/lib/voice';
 import { CardTile, Icon, Orb, type OrbState, type VoiceFx } from '@/components/ui';
 
 const RULES = rules as unknown as RulesFile;
@@ -33,11 +34,12 @@ interface Settings {
   rate: number; // speech rate
   provider: Provider;
   voice: 'sarvam' | 'browser'; // reply voice; sarvam is used only when the server has a key
+  gender: VoiceGender; // Sarvam speaker: female = Ritu, male = Shubh
   wallet: string[]; // card ids, never card numbers
   onboarded: boolean;
 }
 
-const DEFAULTS: Settings = { lang: 'hinglish', rate: 1, provider: 'browser', voice: 'sarvam', wallet: [], onboarded: false };
+const DEFAULTS: Settings = { lang: 'hinglish', rate: 1, provider: 'browser', voice: 'sarvam', gender: 'female', wallet: [], onboarded: false };
 
 interface Answer {
   id: number;
@@ -171,8 +173,10 @@ export default function App() {
     setScreen(next);
   }
 
-  function say(text: string, lang: Lang, after?: () => void, show = true) {
+  /** `phrase` builds the line in a given language, so the Sarvam voice can get its native-script version (VOICE_LANG). */
+  function say(phrase: (l: Lang) => string, lang: Lang, after?: () => void, show = true) {
     stopSpeaking.current?.();
+    const text = phrase(lang);
     if (show) setGenie(text);
     setPhase('speaking');
     fx.current.pulse = performance.now();
@@ -188,7 +192,7 @@ export default function App() {
     };
     stopSpeaking.current =
       cur.voice === 'sarvam' && sarvamOk
-        ? speakSarvam(text, lang, SPEECH_TAG[lang], cur.rate, handlers)
+        ? speakSarvam(phrase(VOICE_LANG[lang]), VOICE_LANG[lang], SPEECH_TAG[VOICE_LANG[lang]], cur.rate, cur.gender, handlers)
         : speak(text, SPEECH_TAG[lang], cur.rate, handlers);
   }
 
@@ -265,9 +269,9 @@ export default function App() {
       const l = detectLanguage(text, cur.lang);
       if (ids.length) {
         update({ wallet: [...new Set([...cur.wallet, ...ids])] });
-        say(PHRASES.cardsAdded[l], l, undefined, false);
+        say((x) => PHRASES.cardsAdded[x], l, undefined, false);
       } else {
-        say(PHRASES.noCardsHeard[l], l, undefined, false);
+        say((x) => PHRASES.noCardsHeard[x], l, undefined, false);
         setToast(PHRASES.noCardsHeard[l]);
       }
       return;
@@ -285,7 +289,7 @@ export default function App() {
 
     if (cur.wallet.length === 0) {
       pending.current = null;
-      say(PHRASES.emptyWallet[lang], lang, () => go('wallet'));
+      say((x) => PHRASES.emptyWallet[x], lang, () => go('wallet'));
       return;
     }
 
@@ -302,7 +306,7 @@ export default function App() {
       // One follow-up question, then listen for the answer hands-free.
       pending.current = { kind: 'where', lang, base: intent };
       setScreen('home');
-      say(PHRASES.whereShopping[lang], lang, () => startListening(false));
+      say((x) => PHRASES.whereShopping[x], lang, () => startListening(false));
       return;
     } else {
       q = intent;
@@ -327,7 +331,7 @@ export default function App() {
       setAnswer(a);
       setTranscript('');
       setScreen('answer');
-      say(spokenAnswer(lang, answerParts(a)), lang, undefined, false);
+      say((x) => spokenAnswer(x, answerParts(a)), lang, undefined, false);
     }, 450);
   }
 
@@ -340,7 +344,7 @@ export default function App() {
     };
     setTranscript('');
     setScreen('home');
-    say(PHRASES.whichStore[answer.lang], answer.lang, () => startListening(false));
+    say((x) => PHRASES.whichStore[x], answer.lang, () => startListening(false));
   }
 
   function toggleCard(id: string) {
@@ -569,7 +573,7 @@ export default function App() {
             </div>
             <div className="row">
               <span>Hear a sample</span>
-              <button className="pill-btn" style={{ padding: '8px 14px' }} onClick={() => say(PHRASES.whereShopping[s.lang], s.lang, undefined, false)}>
+              <button className="pill-btn" style={{ padding: '8px 14px' }} onClick={() => say((x) => PHRASES.whereShopping[x], s.lang, undefined, false)}>
                 Play
               </button>
             </div>
@@ -608,6 +612,16 @@ export default function App() {
                 </span>
               </span>
             </button>
+            {s.voice === 'sarvam' && sarvam !== false && (
+              <div className="seg" role="group" aria-label="Sarvam voice" style={{ margin: '4px 0 10px' }}>
+                <button aria-pressed={s.gender === 'female'} onClick={() => update({ gender: 'female' })}>
+                  Female · Ritu
+                </button>
+                <button aria-pressed={s.gender === 'male'} onClick={() => update({ gender: 'male' })}>
+                  Male · Shubh
+                </button>
+              </div>
+            )}
             <button className="provider" aria-pressed={s.voice === 'browser' || sarvam === false} onClick={() => update({ voice: 'browser' })}>
               <span className="radio" />
               <span>

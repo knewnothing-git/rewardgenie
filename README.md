@@ -38,7 +38,7 @@ Then open **Settings → Speech-to-text → Wispr Flow**. The option stays disab
 
 ### Optional: Sarvam reply voices
 
-Put a [Sarvam AI](https://dashboard.sarvam.ai) key in `.env` as `SARVAM_API_KEY` and restart. Replies are then spoken with a Sarvam Bulbul v3 voice (natural en-IN, hi-IN and mr-IN; Hinglish uses the hi-IN voice). It switches on by default once the server reports a key, and you can switch back under **Settings → Reply voice**. If a Sarvam call fails, that reply falls back to the browser voice.
+Put a [Sarvam AI](https://dashboard.sarvam.ai) key in `.env` as `SARVAM_API_KEY` and restart. Replies are then spoken with a Sarvam Bulbul v3 voice (natural en-IN, hi-IN and mr-IN; Hinglish uses the hi-IN voice). It switches on by default once the server reports a key, and you can switch back under **Settings → Reply voice**, where you also pick **Female (Ritu)** or **Male (Shubh)**; each is the same voice in all four languages. Hindi and Marathi replies keep everyday English words ("Swiggy वर 10% cashback मिळेल"), and Hinglish is voiced from its Hindi-script form, which Sarvam reads more naturally. If a Sarvam call fails, that reply falls back to the browser voice.
 
 To check the key on its own: `node --env-file=.env scripts/sarvam-tts.mjs` writes `sarvam-test.wav`.
 

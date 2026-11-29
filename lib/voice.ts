@@ -418,7 +418,9 @@ export function speak(text: string, tag: string, rate: number, h: SpeakHandlers 
  * Speak with a Sarvam Bulbul voice through /api/tts. Falls back to browser speech if the server
  * call or playback fails. Returns a silent cancel function, like speak().
  */
-export function speakSarvam(text: string, lang: string, tag: string, rate: number, h: SpeakHandlers = {}): () => void {
+export type VoiceGender = 'female' | 'male';
+
+export function speakSarvam(text: string, lang: string, tag: string, rate: number, gender: VoiceGender, h: SpeakHandlers = {}): () => void {
   let cancelled = false;
   let url = '';
   let fallbackCancel: (() => void) | null = null;
@@ -434,7 +436,7 @@ export function speakSarvam(text: string, lang: string, tag: string, rate: numbe
   fetch('/api/tts', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ text, lang, rate }),
+    body: JSON.stringify({ text, lang, rate, gender }),
     signal: ctrl.signal,
   })
     .then((r) => (r.ok ? r.blob() : Promise.reject(new Error(`tts ${r.status}`))))
