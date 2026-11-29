@@ -635,7 +635,7 @@ export default function App() {
               </span>
             </button>
             {s.voice === 'sarvam' && sarvam !== false && (
-              <div className="seg" role="group" aria-label="Sarvam voice" style={{ margin: '4px 0 10px' }}>
+              <div className="seg" role="group" aria-label="Sarvam voice" style={{ margin: '4px 0 10px', gridTemplateColumns: '1fr 1fr' }}>
                 <button aria-pressed={s.gender === 'female'} onClick={() => update({ gender: 'female' })}>
                   Female · Ritu
                 </button>

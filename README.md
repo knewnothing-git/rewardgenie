@@ -10,6 +10,22 @@ It shows the best card in your wallet, the reward rate, one short reason, the mo
 
 Built for the Scaler x Wispr Flow HackOS hackathon.
 
+## Screens
+
+Wallet for these shots: Swiggy HDFC, Flipkart Axis, HDFC Regalia Gold, Amazon Pay ICICI, Tata Neu Infinity.
+
+| Launch | Pick a language | Your cards | Ask |
+|---|---|---|---|
+| <img src="docs/screens/01-splash.png" width="200" alt="Splash screen"> | <img src="docs/screens/02-welcome.png" width="200" alt="Welcome and language choice"> | <img src="docs/screens/04-wallet.png" width="200" alt="Wallet card picker"> | <img src="docs/screens/05-home.png" width="200" alt="Home with the voice orb"> |
+
+| Hinglish: flight on MakeMyTrip | Marathi: Swiggy | Marathi: Myntra | Hindi: BigBasket (indicative rate) |
+|---|---|---|---|
+| <img src="docs/screens/06-answer-hinglish-regalia.png" width="200" alt="HDFC Regalia, 6.25% on MakeMyTrip"> | <img src="docs/screens/07-answer-marathi-swiggy.png" width="200" alt="Swiggy HDFC, 10% on Swiggy"> | <img src="docs/screens/08-answer-marathi-myntra.png" width="200" alt="Flipkart Axis, 7.5% on Myntra"> | <img src="docs/screens/09-answer-hindi-bigbasket-indicative.png" width="200" alt="Tata Neu Infinity, 5% on BigBasket, indicative"> |
+
+| Microphone | Settings | Reply voice: Ritu or Shubh |
+|---|---|---|
+| <img src="docs/screens/03-microphone.png" width="200" alt="Microphone permission step"> | <img src="docs/screens/10-settings.png" width="200" alt="Settings: language, voice speed, speech-to-text"> | <img src="docs/screens/11-settings-voice.png" width="200" alt="Settings: reply voice, female Ritu or male Shubh"> |
+
 ## Run it (one command)
 
 ```bash
@@ -24,7 +40,7 @@ Without Docker (Node 22.18+):
 npm install
 npm run build && npm start      # production, http://localhost:3000
 # or: npm run dev               # development with hot reload
-npm test                        # 25 unit tests, no extra tooling
+npm test                        # 28 unit tests, no extra tooling
 ```
 
 ### Optional: Wispr Flow speech-to-text
