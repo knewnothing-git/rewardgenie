@@ -17,7 +17,7 @@ import {
   type Intent,
   type Lang,
 } from '@/lib/nlu';
-import { listen, requestMic, speak, type ListenSession, type Provider } from '@/lib/voice';
+import { listen, requestMic, speak, speakSarvam, type ListenSession, type Provider } from '@/lib/voice';
 import { CardTile, Icon, Orb, type OrbState, type VoiceFx } from '@/components/ui';
 
 const RULES = rules as unknown as RulesFile;
@@ -32,11 +32,12 @@ interface Settings {
   lang: Lang;
   rate: number; // speech rate
   provider: Provider;
+  voice: 'sarvam' | 'browser'; // reply voice; sarvam is used only when the server has a key
   wallet: string[]; // card ids, never card numbers
   onboarded: boolean;
 }
 
-const DEFAULTS: Settings = { lang: 'hinglish', rate: 1, provider: 'browser', wallet: [], onboarded: false };
+const DEFAULTS: Settings = { lang: 'hinglish', rate: 1, provider: 'browser', voice: 'sarvam', wallet: [], onboarded: false };
 
 interface Answer {
   id: number;
@@ -81,6 +82,7 @@ export default function App() {
   const [answer, setAnswer] = useState<Answer | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [wispr, setWispr] = useState<boolean | null>(null);
+  const [sarvam, setSarvam] = useState<boolean | null>(null);
   const [holding, setHolding] = useState(false);
 
   const fx = useRef<VoiceFx>({ level: 0, pulse: 0 });
@@ -88,8 +90,8 @@ export default function App() {
   const stopSpeaking = useRef<(() => void) | null>(null);
   const pending = useRef<Pending | null>(null);
   // Voice callbacks fire long after the render that created them; they read state from here.
-  const latest = useRef({ s, screen, obStep, wispr });
-  latest.current = { s, screen, obStep, wispr };
+  const latest = useRef({ s, screen, obStep, wispr, sarvam });
+  latest.current = { s, screen, obStep, wispr, sarvam };
 
   useEffect(() => {
     try {
@@ -105,8 +107,14 @@ export default function App() {
     setReady(true);
     fetch('/api/config')
       .then((r) => r.json())
-      .then((j) => setWispr(Boolean(j.wisprConfigured)))
-      .catch(() => setWispr(false));
+      .then((j) => {
+        setWispr(Boolean(j.wisprConfigured));
+        setSarvam(Boolean(j.sarvamConfigured));
+      })
+      .catch(() => {
+        setWispr(false);
+        setSarvam(false);
+      });
   }, []);
 
   useEffect(() => {
@@ -168,7 +176,8 @@ export default function App() {
     if (show) setGenie(text);
     setPhase('speaking');
     fx.current.pulse = performance.now();
-    stopSpeaking.current = speak(text, SPEECH_TAG[lang], latest.current.s.rate, {
+    const { s: cur, sarvam: sarvamOk } = latest.current;
+    const handlers = {
       onStart: () => (fx.current.pulse = performance.now()),
       onWord: () => (fx.current.pulse = performance.now()),
       onEnd: () => {
@@ -176,7 +185,11 @@ export default function App() {
         setPhase((p) => (p === 'speaking' ? 'idle' : p));
         after?.();
       },
-    });
+    };
+    stopSpeaking.current =
+      cur.voice === 'sarvam' && sarvamOk
+        ? speakSarvam(text, lang, SPEECH_TAG[lang], cur.rate, handlers)
+        : speak(text, SPEECH_TAG[lang], cur.rate, handlers);
   }
 
   function startListening(hold: boolean) {
@@ -584,6 +597,27 @@ export default function App() {
           </section>
 
           <section className="group glass" style={{ '--i': 3 } as CSSProperties}>
+            <h3>Reply voice</h3>
+            <button className="provider" aria-pressed={s.voice === 'sarvam' && sarvam !== false} disabled={sarvam === false} onClick={() => update({ voice: 'sarvam' })}>
+              <span className="radio" />
+              <span>
+                <b>Sarvam Bulbul</b>
+                <small>Natural Indian voices for English, Hindi, Hinglish and Marathi, generated on this app&apos;s server.</small>
+                <span className={`tag ${sarvam ? '' : 'off'}`}>
+                  {sarvam === null ? 'Checking server' : sarvam ? 'Server key configured' : 'Set SARVAM_API_KEY on the server to enable'}
+                </span>
+              </span>
+            </button>
+            <button className="provider" aria-pressed={s.voice === 'browser' || sarvam === false} onClick={() => update({ voice: 'browser' })}>
+              <span className="radio" />
+              <span>
+                <b>Browser voice</b>
+                <small>Free, offline-capable. Uses your device&apos;s installed voices; Marathi falls back to Hindi.</small>
+              </span>
+            </button>
+          </section>
+
+          <section className="group glass" style={{ '--i': 4 } as CSSProperties}>
             <h3>Cards</h3>
             <button className="row row-btn" style={{ borderTop: 0 }} onClick={() => go('wallet')}>
               <span>

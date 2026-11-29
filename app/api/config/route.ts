@@ -1,7 +1,8 @@
-// Tells the client whether the server holds a Wispr Flow key, without exposing the key.
+// Tells the client which server keys are configured, without exposing them.
 export const dynamic = 'force-dynamic';
 
+const has = (k = '') => Boolean(k.trim() && k.trim() !== 'placeholder');
+
 export function GET() {
-  const k = (process.env.WISPR_API_KEY || '').trim();
-  return Response.json({ wisprConfigured: Boolean(k && k !== 'placeholder') });
+  return Response.json({ wisprConfigured: has(process.env.WISPR_API_KEY), sarvamConfigured: has(process.env.SARVAM_API_KEY) });
 }

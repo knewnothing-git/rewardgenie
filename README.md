@@ -24,7 +24,7 @@ Without Docker (Node 22.18+):
 npm install
 npm run build && npm start      # production, http://localhost:3000
 # or: npm run dev               # development with hot reload
-npm test                        # 20 unit tests, no extra tooling
+npm test                        # 25 unit tests, no extra tooling
 ```
 
 ### Optional: Wispr Flow speech-to-text
@@ -35,6 +35,12 @@ docker compose up --build
 ```
 
 Then open **Settings → Speech-to-text → Wispr Flow**. The option stays disabled until the server reports that a key is configured. The key is read only by the Node server (`process.env.WISPR_API_KEY`) and is never sent to the browser.
+
+### Optional: Sarvam reply voices
+
+Put a [Sarvam AI](https://dashboard.sarvam.ai) key in `.env` as `SARVAM_API_KEY` and restart. Replies are then spoken with a Sarvam Bulbul v3 voice (natural en-IN, hi-IN and mr-IN; Hinglish uses the hi-IN voice). It switches on by default once the server reports a key, and you can switch back under **Settings → Reply voice**. If a Sarvam call fails, that reply falls back to the browser voice.
+
+To check the key on its own: `node --env-file=.env scripts/sarvam-tts.mjs` writes `sarvam-test.wav`.
 
 ## The journey
 
@@ -57,7 +63,8 @@ The reply language is detected from what you actually said, so a Marathi questio
  │      ├── lib/voice.ts ── STT ─┬─ Web Speech API (default, mock mode)│
  │      │                       └─ Wispr: mic → AudioWorklet →         │
  │      │                            16 kHz int16 PCM packets ──┐      │
- │      │                   TTS ── speechSynthesis (hi/mr/en-IN)│      │
+ │      │                   TTS ─┬─ speechSynthesis (default)  │      │
+ │      │                        └─ Sarvam: POST /api/tts → mp3│      │
  │      ├── lib/nlu.ts ─── detect language, parse merchant /    │      │
  │      │                   category / amount, phrase reply     │      │
  │      ├── lib/recommend.ts ─ pick best wallet card, apply caps│      │
@@ -69,7 +76,8 @@ The reply language is detected from what you actually said, so a Marathi questio
                                               ws://host/api/wispr
  Node server (server.mjs, one process)                          │
  ┌──────────────────────────────────────────────────────────────▼──────┐
- │  Next.js request handler        /api/config → {wisprConfigured}     │
+ │  Next.js handler  /api/config → {wisprConfigured, sarvamConfigured} │
+ │  /api/tts: same-origin, ≤300 chars → Sarvam Bulbul (SARVAM_API_KEY) │
  │  WebSocket proxy: accepts only start/append/commit, adds            │
  │  WISPR_API_KEY server-side, relays partial + final transcripts      │
  └──────────────────────────────────────────────────────────────┬──────┘
@@ -107,7 +115,9 @@ app/
   page.tsx            screens + conversation flow
   layout.tsx          fonts, backdrop
   globals.css         design tokens, glass, orb, motion
-  api/config/route.ts reports whether a Wispr key is configured
+  api/config/route.ts reports which server keys are configured
+  api/tts/route.ts    Sarvam text-to-speech proxy (key stays server-side)
+scripts/sarvam-tts.mjs one-off check that the Sarvam key works
 components/ui.tsx     Orb, CardTile, Icon
 lib/recommend.ts      recommendation engine (pure)
 lib/nlu.ts            language detection, intent parsing, replies (pure)
@@ -125,14 +135,16 @@ Dockerfile, docker-compose.yml
 | **Browser Web Speech API** (`SpeechRecognition`) | Default speech-to-text (mock mode) | Free | Chrome, Edge and Safari. Not available in Firefox (the app falls back to typing). Chrome sends audio to Google's speech service, so it needs internet. `hi-IN` and `en-IN` are well supported; `mr-IN` recognition quality varies by browser. |
 | **Browser SpeechSynthesis** | Spoken replies | Free | Voices come from the OS/browser. Most desktops have `en-IN` and `hi-IN`; if no Marathi voice is installed, Marathi replies use the Hindi voice, which reads Devanagari correctly. |
 | **Wispr Flow Voice Interface API** | Optional speech-to-text with live partials | Paid API with usage-based pricing; see [platform.wisprflow.ai](https://platform.wisprflow.ai) for current pricing and credits | Requires an API key from the Wispr developer platform. Docs: [api-docs.wisprflow.ai](https://api-docs.wisprflow.ai/websocket_api). The app uses the API-key WebSocket endpoint through its own server proxy, so the key never reaches the browser. Partial-result frequency is controlled by Wispr. |
+| **Sarvam AI Text-to-Speech** (Bulbul v3) | Optional natural reply voices | Paid, usage-based with free starter credits; see [sarvam.ai/api-pricing](https://www.sarvam.ai/api-pricing) | Requires a key from [dashboard.sarvam.ai](https://dashboard.sarvam.ai). Called only from `/api/tts` on the server. Adds a network round trip (about 1–1.5 s) before each reply is heard. |
 | Google Fonts (Plus Jakarta Sans, Noto Sans Devanagari) | Typography | Free | Loaded from fonts.googleapis.com; falls back to system fonts offline. |
-| npm: `next`, `react`, `react-dom`, `ws` | App framework and WebSocket proxy | Free (MIT) | `ws` is the only addition beyond Next.js/React. |
+| npm: `next`, `react`, `react-dom`, `ws`, `sarvamai` | App framework, WebSocket proxy, Sarvam SDK | Free (MIT) | `sarvamai` is only used server-side. |
 
 ## Privacy
 
 - Your wallet is a list of card **names** in your browser's localStorage. There are no accounts, no card numbers and no server-side storage.
 - The microphone is only open while the orb is listening.
 - In Wispr mode, audio passes through this app's server to Wispr Flow and is not stored by RewardGenie.
+- With Sarvam voices on, the reply text (never your audio or wallet) is sent from this app's server to Sarvam to be spoken.
 
 ## Known limits
 

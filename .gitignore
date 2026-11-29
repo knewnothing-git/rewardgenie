@@ -10,3 +10,5 @@ npm-debug.log*
 .DS_Store
 # reference videos are large design inputs, keep them out of the repo
 *.mp4
+# test audio from scripts/sarvam-tts.mjs
+*.wav

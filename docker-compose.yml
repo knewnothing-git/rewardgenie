@@ -7,6 +7,8 @@ services:
     environment:
       # Optional. Empty means mock mode: browser Web Speech only.
       WISPR_API_KEY: ${WISPR_API_KEY:-}
+      # Optional. Empty means replies use the browser's built-in voices.
+      SARVAM_API_KEY: ${SARVAM_API_KEY:-}
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/api/config"]

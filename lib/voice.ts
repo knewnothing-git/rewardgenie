@@ -413,3 +413,48 @@ export function speak(text: string, tag: string, rate: number, h: SpeakHandlers 
     if (typeof speechSynthesis !== 'undefined') speechSynthesis.cancel();
   };
 }
+
+/**
+ * Speak with a Sarvam Bulbul voice through /api/tts. Falls back to browser speech if the server
+ * call or playback fails. Returns a silent cancel function, like speak().
+ */
+export function speakSarvam(text: string, lang: string, tag: string, rate: number, h: SpeakHandlers = {}): () => void {
+  let cancelled = false;
+  let url = '';
+  let fallbackCancel: (() => void) | null = null;
+  const ctrl = new AbortController();
+  const audio = new Audio();
+  const done = () => {
+    URL.revokeObjectURL(url);
+    if (!cancelled) h.onEnd?.();
+  };
+  const fallback = () => {
+    if (!cancelled) fallbackCancel = speak(text, tag, rate, h);
+  };
+  fetch('/api/tts', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ text, lang, rate }),
+    signal: ctrl.signal,
+  })
+    .then((r) => (r.ok ? r.blob() : Promise.reject(new Error(`tts ${r.status}`))))
+    .then((blob) => {
+      if (cancelled) return;
+      url = URL.createObjectURL(blob);
+      audio.src = url;
+      audio.onplay = () => h.onStart?.();
+      // ponytail: no word boundaries from an audio file; pulse the orb on playback ticks (~4 Hz).
+      audio.ontimeupdate = () => h.onWord?.();
+      audio.onended = done;
+      audio.onerror = done;
+      return audio.play().catch(fallback);
+    })
+    .catch(fallback);
+  return () => {
+    cancelled = true;
+    ctrl.abort();
+    audio.pause();
+    URL.revokeObjectURL(url);
+    fallbackCancel?.();
+  };
+}
