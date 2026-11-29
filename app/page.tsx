@@ -7,6 +7,7 @@ import {
   PHRASES,
   SPEECH_TAG,
   VOICE_LANG,
+  voiceText,
   SUGGESTIONS,
   categoryTitle,
   detectLanguage,
@@ -192,7 +193,7 @@ export default function App() {
     };
     stopSpeaking.current =
       cur.voice === 'sarvam' && sarvamOk
-        ? speakSarvam(phrase(VOICE_LANG[lang]), VOICE_LANG[lang], SPEECH_TAG[VOICE_LANG[lang]], cur.rate, cur.gender, handlers)
+        ? speakSarvam(voiceText(phrase(VOICE_LANG[lang]), VOICE_LANG[lang]), VOICE_LANG[lang], SPEECH_TAG[VOICE_LANG[lang]], cur.rate, cur.gender, handlers)
         : speak(text, SPEECH_TAG[lang], cur.rate, handlers);
   }
 

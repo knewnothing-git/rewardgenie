@@ -2,7 +2,7 @@
   "_readme": "RewardGenie rules. rate = effective value back in % of spend. cap = max reward in INR per month for that rule (null = uncapped); once a cap is used up the card earns its 'other' rate. kind 'waiver' means a fuel surcharge waiver, not a reward. Rates are indicative figures compiled from public issuer pages; always re-check the issuer's current terms and update last_verified when you do.",
   "categories": ["fuel", "groceries", "dining", "online", "travel", "other"],
   "merchants": [
-    { "id": "amazon", "name": "Amazon", "category": "online", "aliases": ["amazon", "अमेज़न", "अमेजन", "अमेज़ॉन", "ॲमेझॉन", "अॅमेझॉन"] },
+    { "id": "amazon", "name": "Amazon", "category": "online", "aliases": ["amazon", "अमेज़न", "अमेजन", "अमेज़ॉन", "ॲमेझॉन", "अॅमेझॉन", "अमेझॉन", "अमेझान"] },
     { "id": "flipkart", "name": "Flipkart", "category": "online", "aliases": ["flipkart", "फ्लिपकार्ट"] },
     { "id": "myntra", "name": "Myntra", "category": "online", "aliases": ["myntra", "मिंत्रा", "मिन्त्रा"] },
     { "id": "swiggy", "name": "Swiggy", "category": "dining", "aliases": ["swiggy", "स्विगी"] },

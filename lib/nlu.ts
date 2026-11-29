@@ -182,6 +182,40 @@ export function spokenAnswer(lang: Lang, p: AnswerParts): string {
  */
 export const VOICE_LANG: Record<Lang, Lang> = { en: 'en', hinglish: 'hi', hi: 'hi', mr: 'mr' };
 
+// Sarvam's hi-IN / mr-IN voices mispronounce Latin-script words, so the voiced line is written fully in Devanagari.
+// Every English word that can reach a Hindi or Marathi reply (phrases, card names, store names) is listed;
+// tests/nlu.test.ts fails if one is missing.
+const DEV_COMMON: Record<string, string> = {
+  card: 'कार्ड', cards: 'कार्ड्स', order: 'ऑर्डर', shopping: 'शॉपिंग', surcharge: 'सरचार्ज', grocery: 'ग्रोसरी', online: 'ऑनलाइन',
+  pay: 'पे', icici: 'आईसीआईसीआई', swiggy: 'स्विगी', hdfc: 'एचडीएफसी', sbi: 'एसबीआई', regalia: 'रिगेलिया',
+  flipkart: 'फ्लिपकार्ट', millennia: 'मिलेनिया', idfc: 'आईडीएफसी', first: 'फर्स्ट', wealth: 'वेल्थ', coral: 'कोरल',
+  kotak: 'कोटक', league: 'लीग', sc: 'एससी', tata: 'टाटा', neu: 'न्यू', infinity: 'इन्फिनिटी', myntra: 'मिंत्रा',
+  bigbasket: 'बिगबास्केट', blinkit: 'ब्लिंकिट', dmart: 'डीमार्ट', uber: 'उबर', ola: 'ओला', makemytrip: 'मेकमायट्रिप',
+  cleartrip: 'क्लियरट्रिप', irctc: 'आईआरसीटीसी', indigo: 'इंडिगो', nykaa: 'नायका', reliance: 'रिलायंस',
+  digital: 'डिजिटल', bookmyshow: 'बुकमायशो', indian: 'इंडियन', hp: 'एचपी', petrol: 'पेट्रोल', bharat: 'भारत',
+  petroleum: 'पेट्रोलियम',
+};
+const DEV_WORDS: Record<'hi' | 'mr', Record<string, string>> = {
+  hi: {
+    ...DEV_COMMON, use: 'यूज़', store: 'स्टोर', add: 'ऐड', tap: 'टैप', cashback: 'कैशबैक', fuel: 'फ्यूल', waiver: 'वेवर',
+    travel: 'ट्रैवल', amazon: 'अमेज़न', zomato: 'ज़ोमैटो', zepto: 'ज़ेप्टो', axis: 'ऐक्सिस', ace: 'ऐस', manhattan: 'मैनहैटन', oil: 'ऑयल',
+  },
+  mr: {
+    ...DEV_COMMON, use: 'यूज', store: 'स्टोअर', add: 'ॲड', tap: 'टॅप', cashback: 'कॅशबॅक', fuel: 'फ्युएल', waiver: 'वेव्हर',
+    travel: 'ट्रॅव्हल', amazon: 'ॲमेझॉन', zomato: 'झोमॅटो', zepto: 'झेप्टो', axis: 'ॲक्सिस', ace: 'एस', manhattan: 'मॅनहॅटन', oil: 'ऑइल',
+  },
+};
+
+/** The line Sarvam should voice: Hindi and Marathi fully in Devanagari (other languages unchanged). */
+export function voiceText(text: string, lang: Lang): string {
+  if (lang !== 'hi' && lang !== 'mr') return text;
+  const words = DEV_WORDS[lang];
+  return text
+    .replace(/[A-Za-z]+/g, (w) => words[w.toLowerCase()] ?? w)
+    .replace(/ चं /g, 'चं ') // Marathi joins the possessive onto the word: कार्डचं
+    .replace(/(\d+(?:\.\d+)?)%/g, (_, n) => `${n} ${lang === 'hi' ? 'प्रतिशत' : n === '1' ? 'टक्का' : 'टक्के'}`);
+}
+
 export const PHRASES = {
   whereShopping: { en: 'Where are you shopping?', hinglish: 'Kahan shopping kar rahe ho?', hi: 'कहाँ shopping कर रहे हो?', mr: 'कुठे shopping करताय?' },
   whichStore: { en: 'Which store is it?', hinglish: 'Kaunsa store hai?', hi: 'कौनसा store है?', mr: 'कोणतं store आहे?' },

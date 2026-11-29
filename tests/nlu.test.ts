@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { detectLanguage, parseIntent, parseAmount, matchCards, spokenAnswer, reason, headline, SUGGESTIONS } from '../lib/nlu.ts';
+import { detectLanguage, parseIntent, parseAmount, matchCards, spokenAnswer, reason, headline, SUGGESTIONS, PHRASES, voiceText } from '../lib/nlu.ts';
 import { recommend, formatRate, type RulesFile } from '../lib/recommend.ts';
 
 const rules: RulesFile = JSON.parse(readFileSync(new URL('../data/cards.json', import.meta.url), 'utf8'));
@@ -77,4 +77,23 @@ test('Marathi+English and Hindi+English lines are recognised', () => {
   assert.equal(detectLanguage('Swiggy वर order करायचंय, कोणतं card use करू?'), 'mr');
   assert.equal(parseIntent('swiggy वर order करतोय', rules.merchants).merchant, 'swiggy');
   assert.equal(parseIntent('dmart मध्ये grocery घेतोय', rules.merchants).merchant, 'dmart');
+});
+
+test('Marathi spellings of Amazon are recognised', () => {
+  for (const s of ['अमेझॉन वर headphones घेतोय', 'अमेझान वर shopping करतोय']) assert.equal(parseIntent(s, rules.merchants).merchant, 'amazon', s);
+});
+
+test('Hindi and Marathi voice lines are fully Devanagari for every card, store and phrase', () => {
+  assert.equal(voiceText('Swiggy HDFC use करा. Swiggy वर 10% cashback मिळेल.', 'mr'), 'स्विगी एचडीएफसी यूज करा. स्विगी वर 10 टक्के कॅशबॅक मिळेल.');
+  assert.equal(voiceText('Amazon पर 5% cashback मिलेगा।', 'hi'), 'अमेज़न पर 5 प्रतिशत कैशबैक मिलेगा।');
+  assert.equal(voiceText('Use Amazon Pay ICICI. 5% back.', 'en'), 'Use Amazon Pay ICICI. 5% back.');
+  assert.equal(voiceText('fuel surcharge वर 1% waiver मिळेल. Card चं नाव', 'mr'), 'फ्युएल सरचार्ज वर 1 टक्का वेव्हर मिळेल. कार्डचं नाव');
+  for (const lang of ['hi', 'mr'] as const) {
+    const lines = Object.values(PHRASES).map((p) => p[lang]).concat(SUGGESTIONS[lang]);
+    for (const card of rules.cards)
+      for (const m of [...rules.merchants.map((x) => x.name), null])
+        for (const category of ['fuel', 'groceries', 'dining', 'online', 'travel', 'other'] as const)
+          for (const waiver of [false, true]) lines.push(spokenAnswer(lang, { card: card.short, rate: '7.5%', category, merchantName: m, waiver }));
+    for (const l of lines) assert.doesNotMatch(voiceText(l, lang), /[A-Za-z%]/, `${lang}: ${l}`);
+  }
 });

@@ -38,7 +38,7 @@ Then open **Settings → Speech-to-text → Wispr Flow**. The option stays disab
 
 ### Optional: Sarvam reply voices
 
-Put a [Sarvam AI](https://dashboard.sarvam.ai) key in `.env` as `SARVAM_API_KEY` and restart. Replies are then spoken with a Sarvam Bulbul v3 voice (natural en-IN, hi-IN and mr-IN; Hinglish uses the hi-IN voice). It switches on by default once the server reports a key, and you can switch back under **Settings → Reply voice**, where you also pick **Female (Ritu)** or **Male (Shubh)**; each is the same voice in all four languages. Hindi and Marathi replies keep everyday English words ("Swiggy वर 10% cashback मिळेल"), and Hinglish is voiced from its Hindi-script form, which Sarvam reads more naturally. If a Sarvam call fails, that reply falls back to the browser voice.
+Put a [Sarvam AI](https://dashboard.sarvam.ai) key in `.env` as `SARVAM_API_KEY` and restart. Replies are then spoken with a Sarvam Bulbul v3 voice (natural en-IN, hi-IN and mr-IN; Hinglish uses the hi-IN voice). It switches on by default once the server reports a key, and you can switch back under **Settings → Reply voice**, where you also pick **Female (Ritu)** or **Male (Shubh)**; each is the same voice in all four languages. Hindi and Marathi replies keep everyday English words on screen ("Swiggy वर 10% cashback मिळेल"). Sarvam's Indic voices mispronounce Latin script, so the line they speak is written fully in Devanagari: English words, card and store names, and "%" are transliterated ("स्विगी वर 10 टक्के कॅशबॅक मिळेल"). Hinglish is voiced the same way from its Hindi form. If a Sarvam call fails, that reply falls back to the browser voice.
 
 To check the key on its own: `node --env-file=.env scripts/sarvam-tts.mjs` writes `sarvam-test.wav`.
 
@@ -69,7 +69,7 @@ The reply language is detected from what you actually said, so a Marathi questio
  │      │                   category / amount, phrase reply     │      │
  │      ├── lib/recommend.ts ─ pick best wallet card, apply caps│      │
  │      │        ▲                                              │      │
- │      │   data/cards.json (12 cards, 19 merchants)            │      │
+ │      │   data/cards.json (12 cards, 21 merchants)            │      │
  │      └── components/ui.tsx ── Orb, CardTile, icons           │      │
  └──────────────────────────────────────────────────────────────┼──────┘
                                                   WebSocket     │
@@ -93,7 +93,7 @@ Recommendation runs entirely in the browser, so an answer appears about 0.5 s af
 `data/cards.json` is the single, human-readable rules file:
 
 - `cards[]`: 12 cards (HDFC Regalia Gold, SBI Cashback, Amazon Pay ICICI, Flipkart Axis, HDFC Millennia, Axis Ace, IDFC FIRST Wealth, ICICI Coral, Kotak League Platinum, Standard Chartered Manhattan, Tata Neu Infinity HDFC, Swiggy HDFC). Each has a rate for every category (`fuel`, `groceries`, `dining`, `online`, `travel`, `other`), optional merchant overrides, a monthly `cap` in rupees, `last_verified`, an issuer `source` URL and spoken-name `aliases` in Latin and Devanagari.
-- `merchants[]`: 19 merchants mapped to a category, with aliases (Amazon, Swiggy, DMart, Indian Oil and so on).
+- `merchants[]`: 21 merchants mapped to a category, with aliases (Amazon, Swiggy, DMart, Indian Oil and so on).
 
 `recommend()` picks the merchant rule if one exists, otherwise the category rule. When you say an amount ("Amazon pe 2000 ka"), it applies the cap: spend past the cap earns the card's base rate. Ties go to the uncapped card, then to wallet order.
 
