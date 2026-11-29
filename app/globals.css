@@ -864,6 +864,25 @@ button {
   color: #22b07d;
 }
 
+.indicative {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.indicative svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  color: #d98a1a;
+}
+
+/* Answer screen: keep the last element (the Follow up pill) clear of the bottom input bar. */
+.screen.answer {
+  padding-bottom: 28px;
+}
+
 .facts a {
   color: #6b4dff;
   font-weight: 650;

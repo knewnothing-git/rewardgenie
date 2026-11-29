@@ -27,6 +27,8 @@ test('parses merchant, category and amount', () => {
   assert.equal(parseIntent('स्विगीवर जेवण मागवतोय', rules.merchants).merchant, 'swiggy');
   assert.equal(parseIntent('किराने के लिए कौनसा कार्ड?', rules.merchants).category, 'groceries');
   assert.equal(parseIntent('flight book karni hai', rules.merchants).category, 'travel');
+  assert.equal(parseIntent('Nykaa pe lipstick', rules.merchants).merchant, 'nykaa');
+  assert.equal(parseIntent('Reliance Digital se TV le raha hoon', rules.merchants).merchant, 'reliancedigital');
   assert.equal(parseIntent('kaunsa card use karoon?', rules.merchants).category, null, 'no category means ask a follow-up');
   assert.equal(parseIntent('I am at the olive garden', rules.merchants).merchant, null, 'aliases match whole words only');
 });

@@ -612,8 +612,8 @@ export default function App() {
           </section>
 
           <p className="fineprint">
-            Reward rates come from data/cards.json and are indicative, compiled from public issuer pages. Each answer shows when its rule was last verified. Always check
-            your issuer&apos;s current terms before relying on a rate.
+            Reward rates come from data/cards.json, compiled from public issuer pages. Each answer shows when its rule was last verified, or marks it as
+            indicative if it hasn&apos;t been re-checked. Always check your issuer&apos;s current terms before relying on a rate.
           </p>
         </div>
       )}
@@ -656,7 +656,7 @@ function AnswerView({
   const runner = rec.ranked.find((r) => r.card.id !== rec.card.id);
   const capped = a.amount != null && rec.effectiveRate < rec.rule.rate;
   return (
-    <div className="screen">
+    <div className="screen answer">
       <div className="topbar">
         <button className="icon-btn" onClick={onBack} aria-label="Back to home">
           <Icon name="back" />
@@ -711,18 +711,33 @@ function AnswerView({
             <span className="k">Monthly cap</span>
             <span className="v">{rec.rule.cap != null ? `${inr(rec.rule.cap)} of rewards a month` : 'No cap'}</span>
           </li>
-          <li>
-            <span className="k">Last verified</span>
-            <span className="v verified">
-              <Icon name="verified" />
-              <span>
-                {fmtDate(rec.card.last_verified)} ·{' '}
-                <a href={rec.card.source} target="_blank" rel="noreferrer">
-                  Issuer terms
-                </a>
+          {rec.card.indicative ? (
+            <li>
+              <span className="k">Rates</span>
+              <span className="v indicative">
+                <Icon name="info" />
+                <span>
+                  Indicative rates, check with your bank ·{' '}
+                  <a href={rec.card.source} target="_blank" rel="noreferrer">
+                    Issuer terms
+                  </a>
+                </span>
               </span>
-            </span>
-          </li>
+            </li>
+          ) : (
+            <li>
+              <span className="k">Last verified</span>
+              <span className="v verified">
+                <Icon name="verified" />
+                <span>
+                  {fmtDate(rec.card.last_verified)} ·{' '}
+                  <a href={rec.card.source} target="_blank" rel="noreferrer">
+                    Issuer terms
+                  </a>
+                </span>
+              </span>
+            </li>
+          )}
         </ul>
       </section>
 

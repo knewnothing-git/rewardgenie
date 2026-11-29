@@ -17,6 +17,7 @@ export interface Card {
   issuer: string;
   colors: [string, string];
   last_verified: string;
+  indicative?: boolean; // rates not re-checked against the issuer; the UI says so instead of a verified date
   source: string;
   aliases: string[];
   categories: Record<Category, Rule>;

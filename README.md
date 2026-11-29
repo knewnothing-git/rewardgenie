@@ -89,7 +89,7 @@ Recommendation runs entirely in the browser, so an answer appears about 0.5 s af
 
 `recommend()` picks the merchant rule if one exists, otherwise the category rule. When you say an amount ("Amazon pe 2000 ka"), it applies the cap: spend past the cap earns the card's base rate. Ties go to the uncapped card, then to wallet order.
 
-> **The rates are indicative.** They were compiled from public issuer pages for this prototype and dated by `last_verified`; they were not checked live against issuer terms today. Issuers change reward structures often. Before relying on a rate, check the linked issuer page and update the entry and its date.
+> **Verification status.** HDFC Regalia Gold was updated to HDFC's current terms on 2026-11-29 (5 points per ₹200, 5X on Myntra, Nykaa, Reliance Digital and SmartBuy flights, 50,000 points per statement cycle; rates assume 1 point = ₹0.50). Cards marked `"indicative": true` (IDFC FIRST Wealth, ICICI Coral, Kotak League, SC Manhattan, Tata Neu Infinity) show **"Indicative rates, check with your bank"** in the app instead of a verified date. The rest were compiled from public issuer pages on their `last_verified` date. Issuers change reward structures often: when you re-check a card, update its entry and date, and remove `indicative`.
 
 ### Tests
 

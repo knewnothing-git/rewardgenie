@@ -85,14 +85,46 @@ test('fuel: surcharge waiver cards beat cards with no fuel benefit', () => {
   assert.equal(r.rule.kind, 'waiver');
 });
 
-test('travel: Regalia SmartBuy 5% beats Axis Ace 1.5%', () => {
+test('travel: Regalia 5X on SmartBuy flights (6.25%) beats Axis Ace 1.5%', () => {
   const r = recommend(cards, ['axis-ace', 'hdfc-regalia'], { category: 'travel' })!;
   assert.equal(r.card.id, 'hdfc-regalia');
+  assert.equal(r.rule.rate, 6.25);
 });
 
-test('equal rates keep wallet order', () => {
-  const r = recommend(cards, ['kotak-league', 'hdfc-regalia'], { category: 'dining' })!;
+test('HDFC Regalia Gold follows the 2026-11-29 terms', () => {
+  const regalia = card('hdfc-regalia');
+  assert.equal(regalia.last_verified, '2026-11-29');
+  assert.equal(regalia.indicative, undefined);
+  // 5 points per ₹200 at ₹0.50 a point = 1.25%; 5X = 6.25%; 50,000 points ≈ ₹25,000 cap.
+  for (const cat of ['groceries', 'dining', 'online', 'other'] as const) {
+    assert.equal(regalia.categories[cat].rate, 1.25, cat);
+    assert.equal(regalia.categories[cat].cap, 25000, cat);
+  }
+  for (const m of ['myntra', 'nykaa', 'reliancedigital']) assert.equal(regalia.merchants![m].rate, 6.25, m);
+  // Fuel: no reward points, only the 1% surcharge waiver.
+  assert.equal(regalia.categories.fuel.kind, 'waiver');
+  assert.equal(regalia.categories.fuel.rate, 1);
+});
+
+test('Regalia 5X brands: wins on Nykaa and Reliance Digital, loses Myntra to Flipkart Axis 7.5%', () => {
+  assert.equal(recommend(cards, ['sbi-cashback', 'hdfc-regalia'], { category: 'online', merchant: 'nykaa' })!.card.id, 'hdfc-regalia');
+  assert.equal(recommend(cards, ['axis-ace', 'hdfc-regalia'], { category: 'other', merchant: 'reliancedigital' })!.card.id, 'hdfc-regalia');
+  assert.equal(recommend(cards, ['hdfc-regalia', 'flipkart-axis'], { category: 'online', merchant: 'myntra' })!.card.id, 'flipkart-axis');
+});
+
+test('Regalia everyday spend: 1.25% loses to Kotak League 1.33%', () => {
+  const r = recommend(cards, ['hdfc-regalia', 'kotak-league'], { category: 'dining' })!;
   assert.equal(r.card.id, 'kotak-league');
+});
+
+test('equal uncapped rates keep wallet order', () => {
+  assert.equal(recommend(cards, ['amazon-pay-icici', 'flipkart-axis'], { category: 'dining' })!.card.id, 'amazon-pay-icici');
+  assert.equal(recommend(cards, ['flipkart-axis', 'amazon-pay-icici'], { category: 'dining' })!.card.id, 'flipkart-axis');
+});
+
+test('exactly the five not-yet-rechecked cards are marked indicative', () => {
+  const flagged = cards.filter((c) => c.indicative).map((c) => c.id).sort();
+  assert.deepEqual(flagged, ['icici-coral', 'idfc-first-wealth', 'kotak-league', 'sc-manhattan', 'tata-neu-infinity']);
 });
 
 test('empty or unknown wallet returns null; unknown ids are ignored', () => {

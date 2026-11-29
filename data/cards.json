@@ -17,6 +17,8 @@
     { "id": "cleartrip", "name": "Cleartrip", "category": "travel", "aliases": ["cleartrip", "clear trip", "क्लियरट्रिप"] },
     { "id": "irctc", "name": "IRCTC", "category": "travel", "aliases": ["irctc", "आईआरसीटीसी"] },
     { "id": "indigo", "name": "IndiGo", "category": "travel", "aliases": ["indigo", "इंडिगो"] },
+    { "id": "nykaa", "name": "Nykaa", "category": "online", "aliases": ["nykaa", "nyka", "नायका", "नाइका"] },
+    { "id": "reliancedigital", "name": "Reliance Digital", "category": "other", "aliases": ["reliance digital", "रिलायंस डिजिटल"] },
     { "id": "bookmyshow", "name": "BookMyShow", "category": "other", "aliases": ["bookmyshow", "book my show", "बुकमायशो"] },
     { "id": "indianoil", "name": "Indian Oil", "category": "fuel", "aliases": ["indian oil", "iocl", "इंडियन ऑयल"] },
     { "id": "hpcl", "name": "HP Petrol", "category": "fuel", "aliases": ["hpcl", "hp petrol", "hp pump"] },
@@ -29,16 +31,22 @@
       "short": "HDFC Regalia",
       "issuer": "HDFC Bank",
       "colors": ["#3a2f5b", "#b8a3d9"],
-      "last_verified": "2025-05-01",
+      "last_verified": "2026-11-29",
       "source": "https://www.hdfcbank.com/personal/pay/cards/credit-cards/regalia-gold-credit-card",
+      "_points": "5 reward points per ₹200 on retail spends; 5X on Myntra, Nykaa, Reliance Digital and SmartBuy flights; max 50,000 points per statement cycle. Rates assume 1 point = ₹0.50 (flight/hotel redemption), so the cap is ~₹25,000.",
       "aliases": ["regalia", "hdfc regalia", "रिगेलिया", "रेगालिया", "रेगलिया"],
       "categories": {
-        "fuel": { "rate": 1, "kind": "waiver", "cap": null, "note": "1% fuel surcharge waiver; no reward points on fuel" },
-        "groceries": { "rate": 1.33, "cap": null, "note": "4 reward points per ₹150 (~1.33% value)" },
-        "dining": { "rate": 1.33, "cap": null, "note": "4 reward points per ₹150 (~1.33% value)" },
-        "online": { "rate": 1.33, "cap": null, "note": "4 reward points per ₹150 (~1.33% value)" },
-        "travel": { "rate": 5, "cap": 2000, "note": "Up to 5X points on flights and hotels booked via HDFC SmartBuy" },
-        "other": { "rate": 1.33, "cap": null, "note": "4 reward points per ₹150 (~1.33% value)" }
+        "fuel": { "rate": 1, "kind": "waiver", "cap": null, "note": "1% fuel surcharge waiver; fuel earns no reward points" },
+        "groceries": { "rate": 1.25, "cap": 25000, "note": "5 reward points per ₹200 (~1.25% value)" },
+        "dining": { "rate": 1.25, "cap": 25000, "note": "5 reward points per ₹200 (~1.25% value)" },
+        "online": { "rate": 1.25, "cap": 25000, "note": "5 reward points per ₹200 (~1.25% value)" },
+        "travel": { "rate": 6.25, "cap": 25000, "note": "5X reward points on flights booked via HDFC SmartBuy (~6.25% value)" },
+        "other": { "rate": 1.25, "cap": 25000, "note": "5 reward points per ₹200 (~1.25% value)" }
+      },
+      "merchants": {
+        "myntra": { "rate": 6.25, "cap": 25000, "note": "5X reward points on Myntra (~6.25% value)" },
+        "nykaa": { "rate": 6.25, "cap": 25000, "note": "5X reward points on Nykaa (~6.25% value)" },
+        "reliancedigital": { "rate": 6.25, "cap": 25000, "note": "5X reward points on Reliance Digital (~6.25% value)" }
       }
     },
     {
@@ -165,6 +173,7 @@
     },
     {
       "id": "idfc-first-wealth",
+      "indicative": true,
       "name": "IDFC FIRST Wealth",
       "short": "IDFC First Wealth",
       "issuer": "IDFC FIRST Bank",
@@ -183,6 +192,7 @@
     },
     {
       "id": "icici-coral",
+      "indicative": true,
       "name": "ICICI Coral",
       "short": "ICICI Coral",
       "issuer": "ICICI Bank",
@@ -201,6 +211,7 @@
     },
     {
       "id": "kotak-league",
+      "indicative": true,
       "name": "Kotak League Platinum",
       "short": "Kotak League",
       "issuer": "Kotak Mahindra Bank",
@@ -219,6 +230,7 @@
     },
     {
       "id": "sc-manhattan",
+      "indicative": true,
       "name": "Standard Chartered Manhattan",
       "short": "SC Manhattan",
       "issuer": "Standard Chartered",
@@ -237,6 +249,7 @@
     },
     {
       "id": "tata-neu-infinity",
+      "indicative": true,
       "name": "Tata Neu Infinity HDFC",
       "short": "Tata Neu Infinity",
       "issuer": "HDFC Bank",
